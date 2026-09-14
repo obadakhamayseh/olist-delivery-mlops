@@ -1,0 +1,25 @@
+# =============================================================================
+# Git Ignore Configuration - MLOps Training Task 1
+# =============================================================================
+
+# Exclude dataset CSV files (large files kept locally, not committed to git)
+*.csv
+data/*.csv
+!data/.gitkeep
+
+# Environment & credentials
+.env
+*.env.local
+
+# Database storage volumes (if mounted locally)
+pgdata/
+postgres_data/
+
+# OS and Editor artifacts
+.DS_Store
+Thumbs.db
+desktop.ini
+.vscode/
+.idea/
+*.swp
+*~
