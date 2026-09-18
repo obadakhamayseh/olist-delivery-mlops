@@ -1,133 +1,179 @@
-﻿# MLOps Training 2026/2027 — Task 2: Machine Learning & Feature Engineering
+# Task 2 -- From Tables to Notebooks
 
-An end-to-end machine learning pipeline for predicting customer order delivery delays on the **Brazilian E-Commerce Public Dataset by Olist**. This project covers data extraction, binary target definition, leakage-free splitting, exploratory data analysis (EDA), 32-feature engineering, and model training, hyperparameter tuning, and evaluation.
+**MLOps Training 2026/2027**
 
----
+## Overview
 
-## 1. Problem Formulation
+End-to-end MLOps pipeline that takes raw e-commerce data from a PostgreSQL database and produces a trained, evaluated machine learning model for predicting late delivery of orders.
 
-* **Task Type**: Binary Classification
-* **Target Variable (`is_late`)**:
-  * `1` = Order delivered **late** (`order_delivered_customer_date > order_estimated_delivery_date`)
-  * `0` = Order delivered **on-time / early** (`order_delivered_customer_date <= order_estimated_delivery_date`)
-* **Class Distribution**: ~9.0% late rate (significant class imbalance)
-* **Evaluation Metrics**:
-  * **Primary**: ROC-AUC (Area Under the ROC Curve — robust against severe class imbalance)
-  * **Secondary**: F1-Score (balances precision and recall for the minority positive class)
-  * *(Accuracy is deliberately avoided due to majority class bias).*
+## Project Structure
 
----
-
-## 2. Pipeline Workflow & Notebooks
-
-The pipeline is organized across 6 modular Jupyter Notebooks:
-
-```text
+```
 Task2_Solution/
-│
-├── 01_read_and_join.ipynb            # Merges relational tables into a unified analytical dataset
-├── 02_create_labels.ipynb            # Defines delivery delay labels and inspects class balance
-├── 03_train_val_test_split.ipynb     # Time-aware split into Train, Validation, and Test sets
-├── 04_eda.ipynb                      # Comprehensive Exploratory Data Analysis & visual insights
-├── 05_feature_engineering.ipynb      # Constructs 32 features, handles imputation & encoding
-├── 06_train_tune_evaluate.ipynb      # Model training, hyperparameter tuning, and final evaluation
-│
-├── artifacts/                        # Data Parquet files, diagnostic plots, models, and reports
-│   ├── 01_ml_table.parquet
-│   ├── 02_class_distribution.png
-│   ├── 02_labeled_table.parquet
-│   ├── 03_monthly_volume.png
-│   ├── 03_train.parquet / 03_val.parquet / 03_test.parquet
-│   ├── 04_category_late_rate.png / 04_state_late_rate.png / 04_temporal_effects.png ...
-│   ├── 04_eda_findings.md
-│   ├── 05_feature_list.txt
-│   ├── 05_*_features.parquet
-│   ├── 05_transformers.pkl
-│   ├── 06_confusion_matrix_test.png / 06_feature_importances.png / 06_roc_pr_curves.png
-│   ├── 06_model.pkl                  # Trained RandomForestClassifier (tracked via Git LFS)
-│   └── 06_results_summary.md
-│
-├── .gitattributes                    # Git LFS tracking configuration for large binaries (*.pkl, *.parquet)
-├── .gitignore                        # Standard Python/Jupyter ignore rules
-└── README.md                         # Pipeline documentation and experimental results
+├── artifacts/
+│   ├── eda/                  # EDA plots and findings
+│   ├── transformers/         # Fitted preprocessing objects
+│   ├── model/                # Trained model and evaluation plots
+│   ├── ml_table.parquet      # Raw ML table (NB1 output)
+│   ├── labeled_ml_table.parquet  # With target (NB2 output)
+│   ├── train.parquet         # Training split
+│   ├── validation.parquet    # Validation split
+│   ├── test.parquet          # Test split
+│   ├── X_train.parquet       # Processed features
+│   ├── X_validation.parquet
+│   ├── X_test.parquet
+│   ├── y_train.parquet
+│   ├── y_validation.parquet
+│   ├── y_test.parquet
+│   ├── feature_list.json     # Feature metadata
+│   └── results.json          # Model evaluation results
+├── 01_read_and_join.ipynb
+├── 02_create_labels.ipynb
+├── 03_train_val_test_split.ipynb
+├── 04_eda.ipynb
+├── 05_feature_engineering.ipynb
+├── 06_train_tune_evaluate.ipynb
+└── README.md
 ```
 
----
+## Pipeline
 
-## 3. Detailed Step-by-Step Breakdown
-
-### Step 1: Read & Join (`01_read_and_join.ipynb`)
-Extracts and joins core entities (`orders`, `order_items`, `products`, `sellers`, `customers`, and `order_payments`) to produce a single consolidated table (`01_ml_table.parquet`).
-
-### Step 2: Label Definition (`02_create_labels.ipynb`)
-* Filters orders with valid delivery and estimated dates.
-* Computes binary label `is_late`.
-* Identifies class imbalance: **9.0%** of orders delivered late, **91.0%** on time.
-
-### Step 3: Train / Validation / Test Splitting (`03_train_val_test_split.ipynb`)
-* Time-aware dataset splitting to prevent temporal lookahead bias:
-  * **Train Set**: 67,529 orders
-  * **Validation Set**: Evaluates model variants and hyperparameter choices
-  * **Test Set**: Unseen holdout for final generalization evaluation
-
-### Step 4: Exploratory Data Analysis (`04_eda.ipynb`)
-* **Missing Value Analysis**: Product dimensions imputed with median; missing categories tagged as `unknown`.
-* **Geography & Logistics**: Cross-state orders have significantly higher late rates than intra-state deliveries (`same_state`). São Paulo (`SP`) serves as the central fulfillment hub.
-* **Temporal Patterns**: Seasonal peaks (holiday shopping months) impact carrier capacity and delivery latency.
-* **Skewed Distributions**: `total_price` and `total_freight` show heavy right skews, indicating need for log transformations.
-
-### Step 5: Feature Engineering (`05_feature_engineering.ipynb`)
-Constructed **32 engineered features** without target leakage:
-* **Temporal**: `purchase_dow`, `purchase_hour`, `purchase_month`, `is_weekend`, `is_holiday_season`, `approval_hours`, `promise_days`.
-* **Pricing & Freight**: `total_price`, `log_total_price`, `total_freight`, `log_total_freight`, `freight_ratio`, `mean_price`, `max_price`.
-* **Volume**: `n_items`, `n_unique_sellers`, `n_unique_products`.
-* **Physical Dimensions**: `mean_weight_g`, `mean_length_cm`, `mean_height_cm`, `mean_width_cm`, `mean_volume_cm3`.
-* **Payment**: `max_installments`, `n_payment_methods`, `total_payment`, `main_payment_type_enc`.
-* **Geographical**: `same_state`, `seller_from_sp`, `customer_in_sp`, `customer_state_enc`, `main_seller_state_enc`, `main_product_category_enc`.
-
-### Step 6: Model Training & Evaluation (`06_train_tune_evaluate.ipynb`)
-* **Baselines**: Dummy Classifier (majority and stratified), Logistic Regression.
-* **Nonlinear Ensemble**: `RandomForestClassifier` with balanced class weights (`class_weight='balanced'`).
-* **Hyperparameter Tuning**: Tuned `n_estimators`, `min_samples_leaf`, and tree depth.
-
----
-
-## 4. Experimental Results
-
-| Model | Validation ROC-AUC | Validation F1-Score |
-| :--- | :---: | :---: |
-| **Dummy (Majority)** | 0.5000 | 0.0000 |
-| **Dummy (Stratified)** | 0.4994 | 0.0660 |
-| **Logistic Regression** | 0.6982 | 0.1564 |
-| **Random Forest (Selected)** | **0.6970** | **Balanced Tuning** |
-
-### Final Holdout Test Set Performance:
-* **Test ROC-AUC**: **`0.6703`**
-* **Generalization**: Validation and Test scores remain consistent, demonstrating robust generalization without significant overfitting.
-* **Top Predictive Features**:
-  1. `promise_days` (Estimated delivery window length)
-  2. `same_state` (Whether seller and customer share the same state)
-  3. `purchase_dow` (Day of week when the purchase occurred)
-  4. `total_freight` / `freight_ratio` (Shipping cost relative to total value)
-
----
-
-## 5. Large File Storage (Git LFS)
-
-Because the trained model `06_model.pkl` (109 MB) and intermediate Parquet datasets exceed GitHub standard file size thresholds, this repository uses **Git LFS (Large File Storage)**:
-
-```bash
-git lfs install
-git lfs track "*.pkl"
-git lfs track "*.parquet"
+```
+PostgreSQL (olist database)
+        |
+        v
+01_read_and_join.ipynb
+   - Reads 9 tables
+   - Aggregates one-to-many tables (order_items, order_payments, order_reviews)
+   - Builds ML table: ONE ROW = ONE ORDER
+        |
+        v
+artifacts/ml_table.parquet
+        |
+        v
+02_create_labels.ipynb
+   - Creates binary target: is_late = 1 if actual delivery > estimated delivery
+   - Excludes non-delivered orders and orders with missing dates
+        |
+        v
+artifacts/labeled_ml_table.parquet
+        |
+        v
+03_train_val_test_split.ipynb
+   - Time-based split: Train (70%) | Validation (15%) | Test (15%)
+        |
+        v
+artifacts/train.parquet | validation.parquet | test.parquet
+        |
+        v
+04_eda.ipynb  [TRAIN ONLY]
+   - 12-section structured EDA
+   - Identifies features, distributions, leakage risks
+        |
+        v
+artifacts/eda/
+        |
+        v
+05_feature_engineering.ipynb
+   - Engineers features from raw columns
+   - Fits preprocessor on TRAIN ONLY
+   - Transforms all three splits identically
+        |
+        v
+artifacts/X_*.parquet | y_*.parquet | transformers/ | feature_list.json
+        |
+        v
+06_train_tune_evaluate.ipynb
+   - Baseline -> Logistic Regression -> Random Forest
+   - Tunes on TRAIN via cross-validation
+   - Selects model using VALIDATION
+   - Evaluates ONCE on TEST
+        |
+        v
+artifacts/model/final_model.joblib | results.json
 ```
 
-All binary pointers are tracked via `.gitattributes`.
+## Data Source
 
----
+PostgreSQL 16 running in Docker container `olist_postgres`.
+Database: `olist` containing the Brazilian e-commerce Olist dataset.
 
-## 6. Next Steps & Future Work
+Connection: `postgresql+psycopg2://postgres:postgres@127.0.0.1:5433/olist`
 
-* Transition notebook transformations into modular, production-ready Python modules (`src/`).
-* Implement threshold-tuning or SMOTE to optimize precision/recall trade-offs.
-* Integrate experiment tracking (MLflow / Weights & Biases) and automated CI/CD evaluation pipelines.
+## Data Grain
+
+**ONE ROW = ONE ORDER**
+
+The `orders` table defines the grain. One-to-many child tables
+(order_items, order_payments, order_reviews) must be aggregated before joining:
+
+- `orders -> order_items` (one-to-many: multiple products per order)
+- `orders -> order_payments` (one-to-many: multiple payment methods)
+- `orders -> order_reviews` (one-to-many: rare but possible)
+
+Direct join would cause row multiplication. Example:
+3 items x 2 payments x 2 reviews = 12 rows for ONE order.
+
+## Label Definition
+
+`is_late = 1` if `order_delivered_customer_date > order_estimated_delivery_date`
+
+Only labeled for orders where:
+- `order_status == 'delivered'`
+- Both delivery dates are present (not null)
+
+## Split Strategy
+
+**Time-based split** (chronological order by `order_purchase_timestamp`):
+- Train: oldest 70% of orders
+- Validation: next 15%
+- Test: most recent 15%
+
+Rationale: Simulates real deployment where model is trained on historical data
+and predicts for new incoming orders.
+
+## EDA
+
+EDA is performed on TRAINING DATA ONLY.
+Validation and test data are never examined during EDA.
+
+## Feature Engineering
+
+### Safe Features (available at order placement time)
+- Order item aggregates: item_count, total_price, total_freight, unique sellers/products
+- Payment aggregates: payment_count, total_payment_value, payment_type
+- Customer location: customer_state, customer_city
+- Date/time features from order_purchase_timestamp
+- estimated_delivery_days (from purchase to seller's estimate)
+
+### Excluded Features (leakage)
+- `order_delivered_customer_date`: used to construct the label
+- `order_delivered_carrier_date`: arrives after order
+- `avg_review_score` / `review_count`: arrive after delivery
+
+### Preprocessing (fitted on TRAIN only, transforms all splits)
+- Numerical: Median imputation + StandardScaler
+- Categorical: Constant imputation + OneHotEncoder
+
+## Modeling
+
+1. **Baseline**: DummyClassifier (majority class) -- minimum bar to beat
+2. **Logistic Regression**: interpretable linear model with class_weight=balanced
+3. **Random Forest**: ensemble model, tuned via RandomizedSearchCV (20 iter, 3-fold CV)
+4. Final model selected based on **Validation F1 score**
+5. Test evaluated **ONCE**, at the very end
+
+## Metrics
+
+Primary metrics for imbalanced binary classification:
+- **F1 (late class)**: balances precision and recall for the minority class
+- **ROC-AUC**: discrimination ability across thresholds
+- **PR-AUC**: more informative than ROC-AUC under severe class imbalance
+
+Accuracy is reported but NOT used for model selection.
+
+## Reproducibility
+
+All notebooks use `RANDOM_STATE = 42`.
+Run notebooks in order (01 -> 02 -> 03 -> 04 -> 05 -> 06).
+Each notebook reads its input from disk (artifact files), not from in-memory variables.
