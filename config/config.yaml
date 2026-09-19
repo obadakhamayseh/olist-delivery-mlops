@@ -1,0 +1,27 @@
+project:
+  name: "olist_delivery_prediction"
+  version: "1.0.0"
+
+paths:
+  model: "models/final_model.joblib"
+  preprocessor: "models/preprocessor.joblib"
+  pipeline: "models/model_pipeline.joblib"
+  feature_list: "models/feature_list.json"
+  logs: "logs"
+  data: "data"
+
+model:
+  name: "olist_delivery_model"
+  version: "2"
+
+mlflow:
+  tracking_uri: "http://127.0.0.1:5000"
+  registered_model_name: "olist_delivery_model"
+  model_version: "2"
+
+api:
+  host: "0.0.0.0"
+  port: 8000
+
+logging:
+  level: "INFO"
