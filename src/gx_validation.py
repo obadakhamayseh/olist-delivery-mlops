@@ -30,6 +30,14 @@ DATETIME_FEATURES = [
 
 
 def validate_dataframe(df: pd.DataFrame) -> bool:
+    """
+    Validate incoming inference data using Great Expectations.
+
+    Returns:
+        True  -> validation passed
+        False -> validation failed
+    """
+
     context = gx.get_context(mode="file")
 
     data_source = context.data_sources.add_or_update_pandas(
@@ -62,27 +70,34 @@ def validate_dataframe(df: pd.DataFrame) -> bool:
         expectation_suite=suite,
     )
 
-    # Required columns
+    # 1. Required columns
     for column in REQUIRED_RAW_FEATURES:
         validator.expect_column_to_exist(column)
 
-    # Numerical columns
+    # 2. Numerical columns
     for column in NUMERICAL_FEATURES:
         validator.expect_column_values_to_not_be_null(column)
-        validator.expect_column_values_to_be_of_type(
-            column,
-            "float64" if df[column].dtype == "float64" else "int64",
+
+        expected_type = (
+            "float64"
+            if df[column].dtype == "float64"
+            else "int64"
         )
 
-    # Categorical columns
+        validator.expect_column_values_to_be_of_type(
+            column,
+            expected_type,
+        )
+
+    # 3. Categorical columns
     for column in CATEGORICAL_FEATURES:
         validator.expect_column_values_to_not_be_null(column)
 
-    # Datetime columns
+    # 4. Datetime columns
     for column in DATETIME_FEATURES:
         validator.expect_column_values_to_not_be_null(column)
 
-    # Basic value constraints
+    # 5. Basic value constraints
     validator.expect_column_values_to_be_between(
         "item_count",
         min_value=1,
@@ -105,9 +120,4 @@ def validate_dataframe(df: pd.DataFrame) -> bool:
 
     result = validator.validate()
 
-    if not result.success:
-        print("Great Expectations validation FAILED")
-        return False
-
-    print("Great Expectations validation PASSED")
-    return True
+    return result.success

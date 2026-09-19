@@ -7,6 +7,7 @@ from src.feature_engineering import engineer_features
 from src.logging_config import setup_logging
 from src.model_loader import load_registered_model, load_feature_list
 from src.validation import validate_order_input
+from src.gx_validation import validate_dataframe
 
 
 # Load production artifact once when the module starts
@@ -43,10 +44,14 @@ def predict(order_data: dict) -> dict:
         input_df["order_estimated_delivery_date"]
     )
 
-    # 4. Reproduce Task 2 feature engineering
+    # 4. Great Expectations validation
+    if not validate_dataframe(input_df):
+        raise ValueError("Input data failed Great Expectations validation.")
+
+    # 5. Reproduce Task 2 feature engineering
     input_df = engineer_features(input_df)
 
-    # 5. Check that all required features exist
+    # 6. Check that all required features exist
     missing_features = [
         feature
         for feature in INPUT_FEATURES
@@ -59,10 +64,10 @@ def predict(order_data: dict) -> dict:
             f"{missing_features}"
         )
 
-    # 6. Select the exact 21 features in the correct order
+    # 7. Select the exact 21 features in the correct order
     input_df = input_df[INPUT_FEATURES]
 
-    # 7. Production pipeline handles:
+    # 8. Production pipeline handles:
     #    - preprocessing
     #    - encoding
     #    - scaling

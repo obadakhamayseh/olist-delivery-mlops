@@ -13,6 +13,7 @@ COPY app/ app/
 COPY src/ src/
 COPY config/ config/
 COPY models/ models/
+COPY gx/ gx/
 
 EXPOSE 8000
 
