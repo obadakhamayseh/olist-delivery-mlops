@@ -28,3 +28,9 @@ build/
 # OS
 .DS_Store
 Thumbs.db
+
+# Local virtual environment
+venv/
+
+# Test reports
+test-results.xml

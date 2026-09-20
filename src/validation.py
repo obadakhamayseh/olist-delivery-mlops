@@ -14,15 +14,11 @@ def validate_order_input(order_data: dict) -> None:
 
     # 2. Check required fields
     missing_features = [
-        feature
-        for feature in REQUIRED_RAW_FEATURES
-        if feature not in order_data
+        feature for feature in REQUIRED_RAW_FEATURES if feature not in order_data
     ]
 
     if missing_features:
-        raise ValueError(
-            f"Missing required features: {missing_features}"
-        )
+        raise ValueError(f"Missing required features: {missing_features}")
 
     # 3. Check that required datetime fields are valid
     datetime_features = [
@@ -34,13 +30,9 @@ def validate_order_input(order_data: dict) -> None:
         value = order_data[feature]
 
         if value is None:
-            raise ValueError(
-                f"Feature '{feature}' cannot be None."
-            )
+            raise ValueError(f"Feature '{feature}' cannot be None.")
 
         try:
             datetime.fromisoformat(str(value))
-        except ValueError:
-            raise ValueError(
-                f"Feature '{feature}' must be a valid datetime."
-            )
+        except ValueError as exc:
+            raise ValueError(f"Feature '{feature}' must be a valid datetime.") from exc

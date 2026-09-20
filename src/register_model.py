@@ -8,7 +8,6 @@ from mlflow.models import infer_signature
 
 from src.feature_engineering import engineer_features
 
-
 PROJECT_ROOT = Path(__file__).resolve().parents[1]
 
 MODEL_PATH = PROJECT_ROOT / "models" / "model_pipeline.joblib"
@@ -25,19 +24,13 @@ def main():
     # 1. Check required files
     # ---------------------------------------------------------
     if not MODEL_PATH.exists():
-        raise FileNotFoundError(
-            f"Model pipeline not found: {MODEL_PATH}"
-        )
+        raise FileNotFoundError(f"Model pipeline not found: {MODEL_PATH}")
 
     if not TEST_DATA_PATH.exists():
-        raise FileNotFoundError(
-            f"Test data not found: {TEST_DATA_PATH}"
-        )
+        raise FileNotFoundError(f"Test data not found: {TEST_DATA_PATH}")
 
     if not FEATURE_LIST_PATH.exists():
-        raise FileNotFoundError(
-            f"Feature list not found: {FEATURE_LIST_PATH}"
-        )
+        raise FileNotFoundError(f"Feature list not found: {FEATURE_LIST_PATH}")
 
     # ---------------------------------------------------------
     # 2. Connect to MLflow
@@ -62,9 +55,7 @@ def main():
     df = pd.read_parquet(TEST_DATA_PATH)
 
     # Convert datetime columns
-    df["order_purchase_timestamp"] = pd.to_datetime(
-        df["order_purchase_timestamp"]
-    )
+    df["order_purchase_timestamp"] = pd.to_datetime(df["order_purchase_timestamp"])
 
     df["order_estimated_delivery_date"] = pd.to_datetime(
         df["order_estimated_delivery_date"]
@@ -81,7 +72,7 @@ def main():
 
     import json
 
-    with open(FEATURE_LIST_PATH, "r", encoding="utf-8") as file:
+    with open(FEATURE_LIST_PATH, encoding="utf-8") as file:
         feature_config = json.load(file)
 
     input_features = feature_config["all_input_features"]
@@ -104,10 +95,7 @@ def main():
     # ---------------------------------------------------------
     # 9. Start MLflow run
     # ---------------------------------------------------------
-    with mlflow.start_run(
-        run_name="production_pipeline_registration_v2"
-    ) as run:
-
+    with mlflow.start_run(run_name="production_pipeline_registration_v2") as run:
         # Model metadata
         mlflow.log_param(
             "model_type",

@@ -8,7 +8,6 @@ import mlflow.sklearn
 
 from src.config import load_config
 
-
 PROJECT_ROOT = Path(__file__).resolve().parents[1]
 
 
@@ -34,7 +33,7 @@ def load_feature_list():
     config = load_config()
     feature_path = PROJECT_ROOT / config["paths"]["feature_list"]
 
-    with open(feature_path, "r", encoding="utf-8") as file:
+    with open(feature_path, encoding="utf-8") as file:
         return json.load(file)
 
 

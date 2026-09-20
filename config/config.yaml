@@ -25,3 +25,13 @@ api:
 
 logging:
   level: "INFO"
+
+monitoring:
+  latency_warning_ms: 500.0
+  error_rate_warning: 0.05
+  prediction_distribution_drift_threshold: 0.15
+  min_predictions_for_drift: 10
+  prediction_log_file: "logs/predictions.jsonl"
+  reference_distribution:
+    class_0_ratio: 0.934
+    class_1_ratio: 0.066

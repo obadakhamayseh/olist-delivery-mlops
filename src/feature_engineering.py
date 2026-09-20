@@ -16,18 +16,13 @@ def engineer_features(df):
 
     # Estimated delivery time
     df["estimated_delivery_days"] = (
-        df["order_estimated_delivery_date"]
-        - df["order_purchase_timestamp"]
+        df["order_estimated_delivery_date"] - df["order_purchase_timestamp"]
     ).dt.days
 
     # Price per item
-    df["price_per_item"] = (
-        df["total_price"] / df["item_count"].replace(0, np.nan)
-    )
+    df["price_per_item"] = df["total_price"] / df["item_count"].replace(0, np.nan)
 
     # Freight ratio
-    df["freight_ratio"] = (
-        df["total_freight"] / (df["total_payment_value"] + 1e-8)
-    )
+    df["freight_ratio"] = df["total_freight"] / (df["total_payment_value"] + 1e-8)
 
     return df

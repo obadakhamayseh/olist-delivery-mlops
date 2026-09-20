@@ -4,11 +4,10 @@ import pandas as pd
 
 from src.config import load_config
 from src.feature_engineering import engineer_features
-from src.logging_config import setup_logging
-from src.model_loader import load_registered_model, load_feature_list
-from src.validation import validate_order_input
 from src.gx_validation import validate_dataframe
-
+from src.logging_config import setup_logging
+from src.model_loader import load_feature_list, load_registered_model
+from src.validation import validate_order_input
 
 # Load production artifact once when the module starts
 pipeline = load_registered_model()
@@ -53,15 +52,12 @@ def predict(order_data: dict) -> dict:
 
     # 6. Check that all required features exist
     missing_features = [
-        feature
-        for feature in INPUT_FEATURES
-        if feature not in input_df.columns
+        feature for feature in INPUT_FEATURES if feature not in input_df.columns
     ]
 
     if missing_features:
         raise ValueError(
-            f"Missing required features after feature engineering: "
-            f"{missing_features}"
+            f"Missing required features after feature engineering: {missing_features}"
         )
 
     # 7. Select the exact 21 features in the correct order

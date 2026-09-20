@@ -87,11 +87,14 @@ fluent_datasources:
     assets:
       olist_input_data:
         type: dataframe
-        id: 50edfa94-44e2-4d1f-8b7e-1c45c6c01fde
+        id: 50727975-ddc2-4ba0-8b01-989a06f48b51
         batch_metadata: {}
         batch_definitions:
           olist_batch:
-            id: 890454a8-5464-4ff3-a486-f598453a74f7
+            id: d991073e-4c1f-44d2-a7d9-444297b155f3
             partitioner:
 analytics_enabled:
 data_context_id: 6a3ed20b-2f94-49e1-bca6-ad934a039c72
+progress_bars:
+  globally: false
+  metric_calculations: false
