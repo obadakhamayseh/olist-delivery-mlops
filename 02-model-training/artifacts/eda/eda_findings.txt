@@ -1,0 +1,80 @@
+EDA FINDINGS SUMMARY (Train Set Only)
+=EDA FINDINGS SUMMARY (Train Set Only)
+=EDA FINDINGS SUMMARY (Train Set Only)
+=EDA FINDINGS SUMMARY (Train Set Only)
+=EDA FINDINGS SUMMARY (Train Set Only)
+=EDA FINDINGS SUMMARY (Train Set Only)
+=EDA FINDINGS SUMMARY (Train Set Only)
+=EDA FINDINGS SUMMARY (Train Set Only)
+=EDA FINDINGS SUMMARY (Train Set Only)
+=EDA FINDINGS SUMMARY (Train Set Only)
+=EDA FINDINGS SUMMARY (Train Set Only)
+=EDA FINDINGS SUMMARY (Train Set Only)
+=EDA FINDINGS SUMMARY (Train Set Only)
+=EDA FINDINGS SUMMARY (Train Set Only)
+=EDA FINDINGS SUMMARY (Train Set Only)
+=EDA FINDINGS SUMMARY (Train Set Only)
+=EDA FINDINGS SUMMARY (Train Set Only)
+=EDA FINDINGS SUMMARY (Train Set Only)
+=EDA FINDINGS SUMMARY (Train Set Only)
+=EDA FINDINGS SUMMARY (Train Set Only)
+=EDA FINDINGS SUMMARY (Train Set Only)
+=EDA FINDINGS SUMMARY (Train Set Only)
+=EDA FINDINGS SUMMARY (Train Set Only)
+=EDA FINDINGS SUMMARY (Train Set Only)
+=EDA FINDINGS SUMMARY (Train Set Only)
+=EDA FINDINGS SUMMARY (Train Set Only)
+=EDA FINDINGS SUMMARY (Train Set Only)
+=EDA FINDINGS SUMMARY (Train Set Only)
+=EDA FINDINGS SUMMARY (Train Set Only)
+=EDA FINDINGS SUMMARY (Train Set Only)
+=EDA FINDINGS SUMMARY (Train Set Only)
+=EDA FINDINGS SUMMARY (Train Set Only)
+=EDA FINDINGS SUMMARY (Train Set Only)
+=EDA FINDINGS SUMMARY (Train Set Only)
+=EDA FINDINGS SUMMARY (Train Set Only)
+=EDA FINDINGS SUMMARY (Train Set Only)
+=EDA FINDINGS SUMMARY (Train Set Only)
+=EDA FINDINGS SUMMARY (Train Set Only)
+=EDA FINDINGS SUMMARY (Train Set Only)
+=EDA FINDINGS SUMMARY (Train Set Only)
+=EDA FINDINGS SUMMARY (Train Set Only)
+=EDA FINDINGS SUMMARY (Train Set Only)
+=EDA FINDINGS SUMMARY (Train Set Only)
+=EDA FINDINGS SUMMARY (Train Set Only)
+=EDA FINDINGS SUMMARY (Train Set Only)
+=
+
+1. MISSING VALUES
+   - item/payment features: missing for a small number of edge-case orders
+   - avg_review_score: missing for orders without reviews (LEAKAGE RISK anyway)
+
+2. TARGET DISTRIBUTION
+   - Class imbalance present (majority on-time)
+   - Use class_weight=balanced in models
+   - Primary metrics: F1 (late class), ROC-AUC, PR-AUC
+
+3. KEY NUMERICAL OBSERVATIONS
+   - total_freight: higher freight -> higher late rate (long-distance)
+   - estimated_delivery_days: longer window -> may signal harder routes
+   - item_count: slight positive correlation with lateness
+
+4. KEY CATEGORICAL OBSERVATIONS
+   - customer_state: strong geographic variation in late rates
+   - primary_payment_type: small differences by payment method
+
+5. TIME PATTERNS
+   - Clear monthly trends in late delivery rates
+   - Weekday and hour show minor variation
+
+6. FEATURES TO ENGINEER
+   - purchase_hour, purchase_weekday, purchase_month, purchase_year
+   - estimated_delivery_days (estimated_date - purchase_date)
+   - price_per_item = total_price / item_count
+   - freight_ratio  = total_freight / total_payment_value
+
+7. LEAKAGE RISKS -- EXCLUDE FROM FEATURES
+   - order_delivered_customer_date: used to construct label
+   - order_delivered_carrier_date: future info (post-order)
+   - avg_review_score / review_count: arrives after delivery
+   - order_approved_at: borderline, exclude to be safe
