@@ -1,0 +1,9 @@
+{
+  "expectations": [],
+  "id": "cc1c9a00-c894-47ee-a177-dc101f142faa",
+  "meta": {
+    "great_expectations_version": "1.23.1"
+  },
+  "name": "olist_input_schema",
+  "notes": null
+}
